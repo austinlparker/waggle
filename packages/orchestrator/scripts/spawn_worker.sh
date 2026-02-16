@@ -59,8 +59,12 @@ $TASK_DESCRIPTION"
 TASK_PROMPT_B64=$(echo "$TASK_PROMPT" | base64)
 
 # Execute on sprite: setup environment and launch Claude Code
-$SPRITE_CMD exec "$SPRITE_NAME" -- bash -c "
+$SPRITE_CMD exec -s "$SPRITE_NAME" -- bash -c "
   set -e
+
+  # Skip Claude Code onboarding prompt
+  mkdir -p ~/.claude
+  echo '{\"hasCompletedOnboarding\": true}' > ~/.claude.json
 
   # Clone repo if not present
   if [ ! -d waggle ]; then

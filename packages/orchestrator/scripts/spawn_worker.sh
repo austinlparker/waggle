@@ -58,13 +58,23 @@ $TASK_DESCRIPTION"
 # Base64-encode the task prompt for safe transfer
 TASK_PROMPT_B64=$(echo "$TASK_PROMPT" | base64)
 
+# Read Claude credentials from orchestrator to share with worker
+CREDS_B64=""
+if [ -f "$HOME/.claude/.credentials.json" ]; then
+  CREDS_B64=$(base64 < "$HOME/.claude/.credentials.json")
+fi
+
 # Execute on sprite: setup environment and launch Claude Code
 $SPRITE_CMD exec -s "$SPRITE_NAME" -- bash -c "
   set -e
 
-  # Skip Claude Code onboarding prompt
+  # Skip Claude Code onboarding prompt and copy auth credentials
   mkdir -p ~/.claude
-  echo '{\"hasCompletedOnboarding\": true}' > ~/.claude.json
+  echo '{\"hasCompletedOnboarding\": true, \"bypassPermissionsModeAccepted\": true}' > ~/.claude.json
+  if [ -n \"$CREDS_B64\" ]; then
+    echo \"$CREDS_B64\" | base64 -d > ~/.claude/.credentials.json
+    chmod 600 ~/.claude/.credentials.json
+  fi
 
   # Clone repo if not present
   if [ ! -d waggle ]; then

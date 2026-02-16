@@ -1,0 +1,20 @@
+{
+  "name": "waggle",
+  "private": true,
+  "workspaces": [
+    "packages/shared",
+    "packages/webapp",
+    "packages/orchestrator",
+    "packages/worker",
+    "packages/monitor"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "dev": "npm run dev --workspace=packages/webapp",
+    "start": "npm run start --workspace=packages/webapp",
+    "simulate": "npm run simulate --workspace=packages/webapp"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

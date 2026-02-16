@@ -1,0 +1,13 @@
+{
+  "name": "@waggle/orchestrator",
+  "version": "0.1.0",
+  "description": "Waggle swarm orchestrator - coordinates worker agents",
+  "private": true,
+  "scripts": {
+    "setup": "bash scripts/setup_orchestrator.sh",
+    "spawn-worker": "bash scripts/spawn_worker.sh"
+  },
+  "keywords": ["waggle", "orchestrator", "agent", "swarm"],
+  "author": "",
+  "license": "MIT"
+}

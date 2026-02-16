@@ -1,0 +1,13 @@
+{
+  "name": "@waggle/monitor",
+  "version": "0.1.0",
+  "description": "Waggle swarm monitor - observability agent using Honeycomb",
+  "private": true,
+  "scripts": {
+    "start": "bash scripts/start_monitor.sh",
+    "supervisor": "bash scripts/monitor_supervisor.sh"
+  },
+  "keywords": ["waggle", "monitor", "observability", "honeycomb"],
+  "author": "",
+  "license": "MIT"
+}

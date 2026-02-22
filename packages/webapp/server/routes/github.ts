@@ -44,13 +44,28 @@ function startGitHubPoller() {
         let url = '';
 
         switch (ev.type) {
-          case 'PullRequestEvent':
+          case 'PullRequestEvent': {
             eventType = ev.payload?.action === 'opened' ? 'pr_opened'
               : ev.payload?.action === 'closed' && ev.payload?.pull_request?.merged ? 'pr_merged'
               : ev.payload?.action === 'closed' ? 'pr_closed' : 'pr_opened';
             title = ev.payload?.pull_request?.title || '';
             url = ev.payload?.pull_request?.html_url || '';
+            // Events API often returns minimal PR payload; fetch full PR if title is missing
+            if (!title && ev.payload?.number) {
+              try {
+                const prRes = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/pulls/${ev.payload.number}`, {
+                  headers: { Authorization: `Bearer ${GITHUB_TOKEN}`, Accept: 'application/vnd.github+json' },
+                });
+                if (prRes.ok) {
+                  const prData = await prRes.json();
+                  title = prData.title || `PR #${ev.payload.number}`;
+                  url = prData.html_url || url;
+                }
+              } catch { /* use fallback */ }
+              if (!title) title = `PR #${ev.payload.number}`;
+            }
             break;
+          }
           case 'IssuesEvent':
             eventType = ev.payload?.action === 'opened' ? 'issue_opened' : 'issue_closed';
             title = ev.payload?.issue?.title || '';
@@ -66,6 +81,10 @@ function startGitHubPoller() {
             eventType = 'comment';
             title = ev.payload?.comment?.body?.substring(0, 100) || 'Comment';
             url = ev.payload?.comment?.html_url || '';
+            break;
+          case 'CreateEvent':
+            eventType = 'push'; // Branch/tag creation
+            title = `Created ${ev.payload?.ref_type || 'ref'}: ${ev.payload?.ref || ''}`;
             break;
           default:
             continue;

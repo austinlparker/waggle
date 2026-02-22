@@ -39,7 +39,7 @@ export function DeepInspection({ agent, onClose }: DeepInspectionProps) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        dataset: "__all__",
+        dataset: "claude-code",
         calculations: [
           { op: "COUNT" },
           { op: "AVG", column: "duration_ms" },

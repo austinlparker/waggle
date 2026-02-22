@@ -18,8 +18,11 @@ fi
 STATE="working"
 
 case "$TOOL_NAME" in
-  Read|Grep|Glob|WebFetch|WebSearch)
+  Read|Glob|WebFetch)
     STATE="reading"
+    ;;
+  Grep|WebSearch)
+    STATE="searching"
     ;;
   Edit|Write|NotebookEdit)
     STATE="writing"
@@ -29,6 +32,9 @@ case "$TOOL_NAME" in
     ;;
   Task)
     STATE="orchestrating"
+    ;;
+  Think|Plan)
+    STATE="thinking"
     ;;
   *)
     STATE="working"

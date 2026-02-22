@@ -1,4 +1,4 @@
-import { AgentRecord, StateMarker, MonitorMessage, GitHubEvent, SwarmStats, AgentState } from '@waggle/shared';
+import { AgentRecord, StateMarker, MonitorMessage, GitHubEvent, SwarmStats, AgentState, WsMessage } from '@waggle/shared';
 
 // In-memory storage
 const agents = new Map<string, AgentRecord>();
@@ -7,6 +7,13 @@ const githubEvents: GitHubEvent[] = [];
 
 let spiralIndex = 1; // Start at 1 to reserve (0,0) for orchestrator
 const startTime = Date.now();
+
+// Broadcast function set by ws.ts to avoid circular imports
+let broadcastFn: ((message: WsMessage) => void) | null = null;
+
+export function setBroadcast(fn: (message: WsMessage) => void): void {
+  broadcastFn = fn;
+}
 
 // Hex spiral coordinate generation (axial coordinates)
 function getSpiralCoords(index: number): { q: number; r: number } {
@@ -152,9 +159,11 @@ setInterval(() => {
     if (timeSinceUpdate > REMOVE_THRESHOLD) {
       // Remove agent after 120s of silence
       agents.delete(agentId);
+      broadcastFn?.({ type: 'agent:remove', agent_id: agentId });
     } else if (timeSinceUpdate > IDLE_THRESHOLD && agent.state !== 'idle' && agent.state !== 'terminated') {
       // Mark as idle after 30s of silence (unless already idle or terminated)
       agent.state = 'idle';
+      broadcastFn?.({ type: 'agent:update', agent: agent });
     }
   }
 }, 10_000);

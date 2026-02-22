@@ -1,13 +1,16 @@
 import { WebSocketServer, WebSocket } from 'ws';
 import { Server as HTTPServer } from 'http';
 import { WsMessage } from '@waggle/shared';
-import { getAllAgents } from './store.js';
+import { getAllAgents, setBroadcast } from './store.js';
 
 let wss: WebSocketServer;
 const clients = new Set<WebSocket>();
 
 export function setupWebSocket(httpServer: HTTPServer): void {
   wss = new WebSocketServer({ server: httpServer, path: '/ws' });
+
+  // Wire up broadcast function for reaper notifications
+  setBroadcast(broadcast);
 
   wss.on('connection', (ws: WebSocket) => {
     clients.add(ws);

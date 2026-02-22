@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import type { AgentRecord, AgentState } from "@waggle/shared";
 import { STATE_COLORS } from "@waggle/shared";
 
@@ -8,10 +9,17 @@ interface StatsBarProps {
 }
 
 export function StatsBar({ agents, connected, startTime }: StatsBarProps) {
+  const [now, setNow] = useState(Date.now());
+
+  useEffect(() => {
+    const interval = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(interval);
+  }, []);
+
   const active = agents.filter((a) => a.state !== "terminated" && a.state !== "idle").length;
   const total = agents.length;
   const toolCalls = agents.reduce((sum, a) => sum + a.tool_calls, 0);
-  const uptime = Math.floor((Date.now() - startTime) / 1000);
+  const uptime = Math.floor((now - startTime) / 1000);
   const hrs = Math.floor(uptime / 3600);
   const mins = Math.floor((uptime % 3600) / 60);
   const secs = uptime % 60;
